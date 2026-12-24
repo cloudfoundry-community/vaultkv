@@ -146,7 +146,7 @@ func (k kvv2Mount) Get(mount, subpath string, output interface{}, opts *KVGetOpt
 	var m V2Version
 	m, err = k.client.V2Get(mount, subpath, output, o)
 	if err == nil {
-		meta.Deleted = m.DeletedAt != nil
+		meta.Deleted = m.deleted()
 		meta.Destroyed = m.Destroyed
 		meta.Version = m.Version
 		meta.CreatedAt = m.CreatedAt
@@ -204,7 +204,7 @@ func (k kvv2Mount) Versions(mount, subpath string) (ret []KVVersion, err error) 
 
 	ret = make([]KVVersion, len(meta.Versions))
 	for i := range meta.Versions {
-		ret[i].Deleted = meta.Versions[i].DeletedAt != nil
+		ret[i].Deleted = meta.Versions[i].deleted()
 		ret[i].Destroyed = meta.Versions[i].Destroyed
 		ret[i].Version = meta.Versions[i].Version
 		ret[i].CreatedAt = meta.Versions[i].CreatedAt

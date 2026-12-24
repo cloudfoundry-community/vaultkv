@@ -116,8 +116,9 @@ func (c *Client) IsKVv2Mount(path string) (mountPath string, isV2 bool, err erro
 }
 
 //V2Version is information about a version of a secret. The DeletedAt member
-// will be nil to signify that a version is not deleted. Take note of the
-// difference between "deleted" and "destroyed" - a deletion simply marks a
+// will be nil if the version is neither deleted nor due to be. It can lie in
+// the future, because Vault sets it on every live version of a secret that
+// has delete_version_after configured. Take note of the difference between "deleted" and "destroyed" - a deletion simply marks a
 // secret as deleted, preventing it from being read. A destruction actually
 // removes the data from storage irrevocably.
 type V2Version struct {
@@ -125,6 +126,16 @@ type V2Version struct {
 	DeletedAt *time.Time
 	Destroyed bool
 	Version   uint
+}
+
+// deletionSkew is how far ahead of ours the server's clock may run before a
+// version that was just deleted looks like one due to be deleted later.
+const deletionSkew = time.Minute
+
+// deleted returns whether the deletion time of the version has passed, give
+// or take deletionSkew.
+func (v V2Version) deleted() bool {
+	return v.DeletedAt != nil && !v.DeletedAt.After(time.Now().Add(deletionSkew))
 }
 
 type v2VersionAPI struct {

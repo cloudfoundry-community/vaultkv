@@ -47,7 +47,6 @@ func (v *Client) AuthOIDCMount(mount string) (ret *AuthOutput, err error) {
 	sigintCh := make(chan os.Signal, 1)
 	signal.Notify(sigintCh, authHalts...)
 	defer signal.Stop(sigintCh)
-	raw := &authOutputRaw{}
 
 	authURL, clientNonce, err := fetchAuthURL(v, mount)
 	if err != nil {
@@ -80,17 +79,17 @@ func (v *Client) AuthOIDCMount(mount string) (ret *AuthOutput, err error) {
 	// Wait for either the callback to finish, or a halt signal (e.g., SIGKILL, SIGINT, SIGTSTP) to be received or up to 2 minutes
 	select {
 	case s := <-doneCh:
+		if s.err == nil {
+			v.AuthToken = s.authOutput.ClientToken
+		}
 		return s.authOutput, s.err
 	case <-sigintCh:
 		return nil, errors.New("Interrupted")
 	case <-time.After(2 * time.Minute):
 		return nil, errors.New("Timed out waiting for response from provider")
 	}
-
-	ret = raw.toFinal(AuthOIDCMetadata{})
-	v.AuthToken = ret.ClientToken
-	return
 }
+
 func fetchAuthURL(v *Client, mount string) (string, string, error) {
 	//var authURL string
 

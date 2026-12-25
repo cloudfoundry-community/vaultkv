@@ -114,7 +114,7 @@ func (c *Client) ListMounts() (map[string]Mount, error) {
 	}
 
 	if mounts == nil {
-		mounts := getMountList(output)
+		mounts = getMountList(output)
 		if mounts == nil {
 			return nil, fmt.Errorf("Could not parse mount list")
 		}

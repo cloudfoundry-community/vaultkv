@@ -1,6 +1,6 @@
 module github.com/cloudfoundry-community/vaultkv
 
-go 1.20
+go 1.27.5
 
 require (
 	github.com/hashicorp/cap v0.5.0

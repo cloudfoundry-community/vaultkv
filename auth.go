@@ -157,7 +157,6 @@ func (v *Client) AuthOktaMount(mount, username, password string) (ret *AuthOutpu
 		}{Password: password},
 		&raw,
 	)
-	fmt.Sprintf("%s", err)
 	if err != nil {
 		return
 	}

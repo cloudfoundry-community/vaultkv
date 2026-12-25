@@ -483,6 +483,9 @@ var _ = Describe("KV", func() {
 						var testGetVersion uint
 
 						JustBeforeEach(func() {
+							// Get decodes into the map it is given, so a map
+							// left over from another spec would keep its keys.
+							testGetValue = nil
 							testGetVersionOutput, err = testkv.Get(testSetPath, &testGetValue, &vaultkv.KVGetOpts{Version: testGetVersion})
 							Expect(err).NotTo(HaveOccurred())
 						})

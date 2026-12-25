@@ -13,5 +13,5 @@ if [[ $1 == "latest" ]]; then
 fi
 
 for version in "${vaultVersions[@]}"; do
-  ginkgo -noisySkippings=false -p -cover -coverprofile "vaultkv${version}.coverprofile" -- -v="$version"
+  go run github.com/onsi/ginkgo/v2/ginkgo -p -cover -coverprofile "vaultkv${version}.coverprofile" -- -v="$version"
 done

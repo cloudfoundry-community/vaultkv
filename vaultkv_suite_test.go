@@ -26,8 +26,7 @@ import (
 	"time"
 
 	"github.com/cloudfoundry-community/vaultkv"
-	. "github.com/onsi/ginkgo"
-	"github.com/onsi/ginkgo/config"
+	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 )
 
@@ -222,7 +221,7 @@ var _ = SynchronizedBeforeSuite(func() []byte {
 	return []byte(buildVaultPath(currentVaultVersion))
 }, func(vaultPath []byte) {
 	var err error
-	var uriStr = fmt.Sprintf("https://127.0.0.1:%d", 8202+(config.GinkgoConfig.ParallelNode*2))
+	var uriStr = fmt.Sprintf("https://127.0.0.1:%d", 8202+(GinkgoParallelProcess()*2))
 	vaultURI, err = url.Parse(uriStr)
 	if err != nil {
 		panic(fmt.Sprintf("Could not parse Vault URI: %s", uriStr))
